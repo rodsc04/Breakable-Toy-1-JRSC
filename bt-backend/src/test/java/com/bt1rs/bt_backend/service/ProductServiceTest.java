@@ -23,7 +23,6 @@ class ProductServiceTest {
         p.setName("Widget");
         p.setCategory("Gadget");
         p.setPrice(BigDecimal.ONE);
-        p.setExpirationDate(LocalDate.now());
         p.setQuantity(10);
 
         Product created = service.createProduct(p);
@@ -36,7 +35,6 @@ class ProductServiceTest {
         p.setName("Foo");
         p.setCategory("Bar");
         p.setPrice(BigDecimal.TEN);
-        p.setExpirationDate(LocalDate.now());
         p.setQuantity(2);
 
         Product created = service.createProduct(p);

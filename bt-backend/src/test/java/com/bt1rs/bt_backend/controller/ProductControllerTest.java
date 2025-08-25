@@ -9,7 +9,7 @@ import org.springframework.http.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
+import java.util.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -25,7 +25,6 @@ class ProductControllerTest {
         req.setName("SimpleProduct");
         req.setCategory("SimpleCat");
         req.setPrice(BigDecimal.valueOf(10.25));
-        req.setExpirationDate(LocalDate.of(2030, 1, 1));
         req.setQuantity(4);
 
         // Act
@@ -50,7 +49,6 @@ class ProductControllerTest {
         req.setName("OutOfStockTest");
         req.setCategory("Test");
         req.setPrice(BigDecimal.valueOf(1.11));
-        req.setExpirationDate(LocalDate.of(2032, 2, 2));
         req.setQuantity(3);
 
         Product created = restTemplate.postForObject("/products", req, Product.class);

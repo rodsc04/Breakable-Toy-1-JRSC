@@ -3,13 +3,14 @@ package com.bt1rs.bt_backend.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 public class Product {
     private long id;
     private String name;
     private String category;
     private BigDecimal price;
-    private LocalDate expirationDate;
+    private Date expirationDate;
     private int quantity;
     private LocalDateTime createDate;
     private LocalDateTime updateDate;
@@ -46,11 +47,11 @@ public class Product {
         this.price = price;
     }
 
-    public LocalDate getExpirationDate() {
+    public Date getExpirationDate() {
         return expirationDate;
     }
 
-    public void setExpirationDate(LocalDate expirationDate) {
+    public void setExpirationDate(Date expirationDate) {
         this.expirationDate = expirationDate;
     }
 

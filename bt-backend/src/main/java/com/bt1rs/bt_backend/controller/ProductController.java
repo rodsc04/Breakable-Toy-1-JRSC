@@ -2,6 +2,7 @@ package com.bt1rs.bt_backend.controller;
 
 import com.bt1rs.bt_backend.model.Product;
 import com.bt1rs.bt_backend.service.ProductService;
+import com.bt1rs.bt_backend.dto.PaginatedProductResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,8 +19,17 @@ public class ProductController {
     private ProductService service;
 
     @GetMapping
-    public List<Product> getProducts() {
-        return service.getAllProducts();
+    public ResponseEntity<PaginatedProductResponse> getProducts(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "") String name,
+            @RequestParam(defaultValue = "") String category,
+            @RequestParam(defaultValue = "all") String availability,
+            @RequestParam(defaultValue = "") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortOrder
+    ) {
+        PaginatedProductResponse result = service.getProductsPaginated(page, size, name, category, availability, sortBy, sortOrder);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping

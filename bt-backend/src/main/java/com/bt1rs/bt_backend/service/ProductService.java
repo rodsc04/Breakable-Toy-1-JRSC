@@ -1,12 +1,14 @@
 package com.bt1rs.bt_backend.service;
 
 import com.bt1rs.bt_backend.model.Product;
+import com.bt1rs.bt_backend.dto.PaginatedProductResponse;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductService {
@@ -66,6 +68,59 @@ public class ProductService {
         product.setQuantity(10);
         product.setUpdateDate(LocalDateTime.now());
         return product;
+    }
+
+    public PaginatedProductResponse getProductsPaginated(int page, int size, String name, String category, String availability, String sortBy, String sortOrder) {
+        // Filtering
+        List<Product> filtered = products.values().stream()
+                .filter(p -> name.isEmpty() || p.getName().toLowerCase().contains(name.toLowerCase()))
+                .filter(p -> category.isEmpty() || p.getCategory().equals(category))
+                .filter(p -> availability.equals("all") ||
+                        (availability.equals("in") && p.getQuantity() > 0) ||
+                        (availability.equals("out") && p.getQuantity() == 0))
+                .collect(Collectors.toList());
+
+        // Sorting
+        Comparator<Product> comparator = (a, b) -> 0;
+        if (!sortBy.isEmpty()) {
+            int direction = sortOrder.equalsIgnoreCase("asc") ? 1 : -1;
+            switch (sortBy) {
+                case "name":
+                case "category":
+                    comparator = Comparator.comparing(p -> ((String) (sortBy.equals("name") ? p.getName() : p.getCategory())).toLowerCase());
+                    break;
+                case "price":
+                    comparator = Comparator.comparing(Product::getPrice);
+                    break;
+                case "quantity":
+                    comparator = Comparator.comparing(Product::getQuantity);
+                    break;
+                case "expirationDate":
+                    if (sortOrder.equalsIgnoreCase("asc")) {
+                        comparator = Comparator.comparingLong(p -> {
+                            Date exp = p.getExpirationDate();
+                            return exp != null ? exp.getTime() : Long.MAX_VALUE;
+                        });
+                    } else {
+                        comparator = Comparator.comparingLong(p -> {
+                            Date exp = p.getExpirationDate();
+                            // For descending, nulls should be smallest (so they come first)
+                            return exp != null ? exp.getTime() : Long.MIN_VALUE;
+                        });
+                    }
+                    break;
+            }
+            if (direction == -1) comparator = comparator.reversed();
+        }
+        filtered.sort(comparator);
+
+        // Pagination
+        int total = filtered.size();
+        int fromIndex = Math.max((page - 1) * size, 0);
+        int toIndex = Math.min(fromIndex + size, total);
+        List<Product> paginated = filtered.subList(fromIndex, toIndex);
+
+        return new PaginatedProductResponse(paginated, total, page, size);
     }
 }
 
